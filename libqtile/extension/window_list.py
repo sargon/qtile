@@ -1,3 +1,24 @@
+# Copyright (C) 2016, zordsdavini
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+from __future__ import annotations
+
 from libqtile.backend import base
 from libqtile.extension.dmenu import Dmenu
 from libqtile.scratchpad import ScratchPad
@@ -41,22 +62,11 @@ class WindowList(Dmenu):
 
     def run(self):
         self.list_windows()
-        out = super().run(items=self.item_to_win.keys())
+        out = self.run_dmenu(items=self.item_to_win.keys())
+        sout = out.rstrip("\n")
 
-        try:
-            sout = out.rstrip("\n")
-        except AttributeError:
-            # out is not a string (for example it's a Popen object returned
-            # by super(WindowList, self).run() when there are no menu items to
-            # list
-            return
-
-        try:
-            win = self.item_to_win[sout]
-        except KeyError:
-            # The selected window got closed while the menu was open?
-            return
-
-        screen = self.qtile.current_screen
-        screen.set_group(win.group)
-        win.group.focus(win)
+        win = self.item_to_win.get(sout)
+        if win:
+            screen = self.qtile.current_screen
+            screen.set_group(win.group)
+            win.group.focus(win)
